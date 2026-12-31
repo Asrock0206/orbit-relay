@@ -2,7 +2,7 @@
 
 手機或另一台電腦在外面時，靠中繼站找到家裡的 Orbit。這份會放在**你自己的 Cloudflare 帳號**，免費方案就夠用，不用買網域，也不用一直開著電腦。
 
-[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/E1024181016/orbit-relay)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/Asrock0206/orbit-relay)
 
 ## 誰需要自己架
 
