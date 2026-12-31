@@ -12,10 +12,12 @@
 
 ## 怎麼架
 
+Orbit 裡也有一樣的步驟：「遠端」→「中繼站」→「教我怎麼架」（測試版 β5 起）。
+
 要先有 Cloudflare 和 GitHub 帳號，都是免費的。
 
 1. 按上面的「Deploy to Cloudflare」，登入 Cloudflare，再按「新增 GitHub 連線」。
-   GitHub 問可以存取哪些倉庫時，選「Only select repositories」，隨便選一個公開的倉庫就好，不用給全部。
+   GitHub 問可以存取哪些倉庫時，選「Only select repositories」，隨便選一個公開的倉庫就好，不用給全部。（剛註冊、還沒有任何倉庫的帳號沒得選，才選「All repositories」。）
 2. 建議勾選「**建立私人 Git 存放庫**」，別人就不會從 GitHub 看到你有架中繼站。沒勾也能用，裡面沒有密碼。
 3. 名稱保持 `orbit-relay` 就好（帳號裡已經有同名的才要改，不然可能會蓋掉），`OPEN` 保持 `1`，其他都不用改。按「部署」，等一兩分鐘。
 4. 出現綠色勾勾就是好了。網址在上面的「**概觀**」或「**網域**」那一頁，像 `https://orbit-relay.你的名稱.workers.dev`。
