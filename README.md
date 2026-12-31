@@ -8,9 +8,11 @@
 
 要先有 Cloudflare 和 GitHub 帳號，都是免費的。
 
-1. 按上面的「Deploy to Cloudflare」，登入 Cloudflare，照畫面連上你的 GitHub。
-2. 名稱保持 `orbit-relay` 就好，其他都不用改，按最下面的部署按鈕，等一兩分鐘。
-3. 完成後會有一個網址，像 `https://orbit-relay.你的名稱.workers.dev`。打開「網址」加 `/m/`，看得到「Orbit 遠端」就成功了。
+1. 按上面的「Deploy to Cloudflare」，登入 Cloudflare，再按「新增 GitHub 連線」。
+   GitHub 問可以存取哪些倉庫時，選「Only select repositories」，隨便選一個公開的倉庫就好，不用給全部。
+2. 名稱保持 `orbit-relay` 就好（帳號裡已經有同名的才要改，不然可能會蓋掉），`OPEN` 保持 `1`，其他都不用改。按「部署」，等一兩分鐘。
+3. 出現綠色勾勾就是好了。網址在上面的「**概觀**」或「**網域**」那一頁，像 `https://orbit-relay.你的名稱.workers.dev`。
+   打開「網址」加 `/m/`，看得到「Orbit 遠端」就成功了。
 4. 在有模擬器的電腦：Orbit 多開器 →「遠端」→「中繼站」→「自己架的中繼站」→ 貼上網址（不加 `/m/`）。不用密碼，會直接打開。
 5. 配對過的手機和電腦，在家裡同一個網路連一次就會換過來；iPhone 要重新配對。
 
