@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- 故意不放 manifest：這樣「加入主畫面」會記住整個網址，連同 # 後面的配對碼 -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Orbit 遠端">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#101418">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<title>Orbit 遠端</title>
+</head>
+<body>
+<svg id="sky" aria-hidden="true"></svg>
+<main id="home"></main>
+<section id="player" hidden>
+  <canvas id="screen"></canvas>
+  <video id="direct" muted playsinline autoplay disablepictureinpicture disableremoteplayback></video>
+  <p id="info"></p>
+  <button id="typehint" class="pill" hidden>打字</button>
+  <nav id="bar" hidden></nav>
+  <button id="ball" aria-label="工具列"></button>
+</section>
+<audio id="sound" playsinline></audio>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

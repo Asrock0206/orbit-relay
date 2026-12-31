@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title></title>
+<script>
+// 放模組網頁的隔離框（m/box.js 開的）。這個網址的回應標頭有 sandbox：碰不到外面的網頁和配對的鑰匙，也連不到任何網站。
+// 要東西一律問外面那層，它只會去問這一個模組。
+(() => {
+  const home = new URL(location.href).origin, out = (m) => parent.postMessage(m, home), wait = new Map();
+  let n = 0, away = false, title = "";
+  const call = (post, path, body) => new Promise((ok, no) => {
+    wait.set(++n, [ok, no]);
+    out({ id: n, post, path, body });
+  });
+  window.fetch = async (u, o = {}) => {
+    const t = new URL(u instanceof Request ? u.url : u, location.href), post = String(o.method || (u instanceof Request ? u.method : "GET")).toUpperCase() === "POST";
+    if (t.origin !== home) throw new TypeError("不能連到別的網站");
+    const body = o.body != null ? await new Response(o.body).arrayBuffer() : u instanceof Request && post ? await u.arrayBuffer() : new ArrayBuffer(0);
+    const r = await call(post, t.pathname.replace(/^\/box\//, "/") + t.search, body);
+    return new Response(r.code === 204 || r.code === 304 ? null : r.body, { status: r.code < 200 || r.code > 599 ? 502 : r.code, headers: { "Content-Type": r.kind } });
+  };
+  // 隔離框裡有些瀏覽器不給跳確認視窗：第一次按先提醒，五秒內再按一次才算
+  const asked = new Map();
+  window.confirm = (t) => {
+    const yes = Date.now() - (asked.get(t) ?? 0) < 5000;
+    yes ? (asked.delete(t), out({ say: "" })) : (asked.set(t, Date.now()), out({ say: t + "\n再按一次就會執行" }));
+    return yes;
+  };
+  window.alert = (t) => out({ say: String(t) });
+  window.prompt = () => null;
+  // 隔離框不能存東西；用到的頁面給它一個只在記憶體裡的
+  const store = () => {
+    const m = new Map();
+    return { getItem: (k) => m.get(String(k)) ?? null, setItem: (k, v) => void m.set(String(k), String(v)), removeItem: (k) => void m.delete(String(k)), clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } };
+  };
+  for (const k of ["localStorage", "sessionStorage"]) try { Object.defineProperty(window, k, { value: store(), configurable: true }); } catch {}
+  // 框被收起來時頁面要知道自己看不見，才會少問幾次
+  const real = Object.getOwnPropertyDescriptor(Document.prototype, "hidden").get;
+  Object.defineProperty(document, "hidden", { configurable: true, get: () => away || real.call(document) });
+  Object.defineProperty(document, "visibilityState", { configurable: true, get: () => (document.hidden ? "hidden" : "visible") });
+
+  const listen = () => addEventListener("message", (e) => {
+    if (e.source !== parent) return;
+    const m = e.data;
+    if (m.open) open(m).catch((x) => out({ fail: x.message }));
+    else if ("away" in m) (away = m.away), document.dispatchEvent(new Event("visibilitychange"));
+    else if (wait.has(m.id)) {
+      const [ok, no] = wait.get(m.id);
+      wait.delete(m.id);
+      m.error ? no(new Error(m.error)) : ok(m);
+    }
+  });
+  const local = (u) => u && !/^(data|blob|https?):|^\/\//i.test(u);
+  async function open({ css, js }) {
+    const r = await fetch("/"), t = await r.text();
+    if (!r.ok) throw new Error(t || "讀不到");
+    const d = new DOMParser().parseFromString(t, "text/html");
+    // 樣式和程式都先拿進來，放在頁面裡
+    await Promise.all([...d.querySelectorAll("link[href]")].map(async (l) => {
+      if (l.rel !== "stylesheet" || !local(l.getAttribute("href"))) return l.remove();
+      const s = d.createElement("style");
+      s.textContent = await (await fetch(l.getAttribute("href"))).text();
+      l.replaceWith(s);
+    }).concat([...d.querySelectorAll("script[src]")].map(async (l) => {
+      const s = d.createElement("script");
+      if (l.type) s.type = l.type;
+      s.textContent = local(l.getAttribute("src")) ? (await (await fetch(l.getAttribute("src"))).text()).replace(/<\/script/gi, "<\\/script") : "";
+      l.replaceWith(s);
+    })));
+    if (!d.querySelector("meta[name=viewport]")) d.head.append(Object.assign(d.createElement("meta"), { name: "viewport", content: "width=device-width,initial-scale=1" }));
+    if (css) d.head.append(Object.assign(d.createElement("style"), { textContent: css }));
+    if (js) d.body.append(Object.assign(d.createElement("script"), { textContent: js }));
+    document.open(); // 會清掉監聽，下面重新裝
+    listen();
+    document.write("<!doctype html>" + d.documentElement.outerHTML);
+    document.close();
+    // 圖片也要經過外面那層拿
+    const pic = async (i) => {
+      const u = i.getAttribute("src");
+      if (!local(u)) return;
+      i.removeAttribute("src");
+      try { i.src = URL.createObjectURL(await (await fetch(u)).blob()); } catch {}
+    };
+    document.querySelectorAll("img[src]").forEach(pic);
+    new MutationObserver((v) => v.forEach((m) => (m.type === "attributes" ? pic(m.target) : m.addedNodes.forEach((e) => e.querySelectorAll && (e.matches("img[src]") && pic(e), e.querySelectorAll("img[src]").forEach(pic)))))).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["src"] });
+    setInterval(() => document.title !== title && out({ title: (title = document.title) }), 700);
+    out({ done: true });
+  }
+  listen();
+  out({ ready: true });
+})();
+</script>
+</html>

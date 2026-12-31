@@ -1,0 +1,124 @@
+/* 樣子跟 Android 版（Ui.java）一樣。顏色由 app.js 的 theme() 照電腦的風格換 */
+:root { --bg: #101418; --card: #1b2229; --btn: #28323b; --accent: #178a85; --hot: #20a8a0; --on: #fff; --text: #f0f4f6; --sub: #9aa8b3; --glow: #4cc9ff; --line: #393f46; --line2: #4a5157; --pane: #1b2229eb; --veil: #1b2229d9; --warn: #f0b050; --picked: #1a433f; --halo: #4cc9ff80; --edge: linear-gradient(115deg, var(--hot), var(--glow), var(--hot)); --go: linear-gradient(135deg, var(--hot), var(--accent)); }
+.rainbow { --edge: linear-gradient(115deg, #ff48e0, #ff4848, #ffd848, #48ff75, #48d1ff, #7a48ff); }
+.rainbow { --go: linear-gradient(135deg, #7a4de8, var(--accent)); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font: 16px/1.45 system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+#sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: var(--star); background: radial-gradient(circle 62vmax at 0 -15.5vmax, var(--sky1), transparent), radial-gradient(circle 62vmax at 100% -12.4vmax, var(--sky2), transparent), var(--bg); }
+#sky .rings { fill: none; stroke: var(--glow); }
+
+#home { position: relative; max-width: 900px; margin: auto; padding: calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px); display: grid; gap: 14px; }
+@media (min-width: 600px) { #home { grid-template-columns: 1fr 1fr; } }
+header, .wide { grid-column: 1 / -1; }
+header { display: flex; align-items: center; gap: 12px; padding-bottom: 2px; }
+header .planet { width: 50px; height: 50px; flex: none; }
+h1 { font-size: 21px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+h2 { font-size: 18px; line-height: 1.35; }
+small { display: block; color: var(--sub); font-size: 13px; }
+small.live { color: var(--hot); }
+.grow { flex: 1; min-width: 0; }
+.icon { flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.icon.solid { fill: currentColor; }
+
+.planet .ring { fill: none; stroke: var(--ring); stroke-width: 2.75; }
+.planet .far { stroke: var(--glow); opacity: .55; }
+.halo1 { stop-color: var(--hot); stop-opacity: .35; }
+.halo0 { stop-color: var(--hot); stop-opacity: 0; }
+.ball0 { stop-color: var(--ball0); }
+.ball1 { stop-color: var(--accent); }
+.waiting { display: grid; justify-items: center; gap: 12px; padding: 6px 8px; }
+.waiting .planet { width: 132px; height: 132px; }
+.waiting ol, .waiting p { max-width: 400px; color: var(--sub); font-size: 15px; }
+.waiting ol { padding-left: 1.5em; display: grid; gap: 7px; }
+.middle { display: grid; justify-items: center; gap: 10px; }
+
+.card { padding: 17px 18px; border-radius: 18px; border: 1px solid var(--line); background: var(--pane); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.card.live { border: 1.5px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--edge) border-box; box-shadow: 0 0 10px var(--shine); }
+.head { display: flex; align-items: center; gap: 13px; }
+.head b { display: block; font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tile { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 13px; background: linear-gradient(135deg, var(--tile1), var(--tile2)); color: #fff; font-size: 20px; font-weight: 700; }
+.tile.off { background: linear-gradient(135deg, var(--off1), var(--off2)); }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+
+button, .pill { font: inherit; border: 0; color: var(--text); touch-action: manipulation; }
+button:active, .pill:active { filter: brightness(1.25); }
+button:disabled { opacity: .5; }
+button:focus-visible, input:focus-visible, .pill:focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
+.pill { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 18px; border-radius: 23px; border: 1px solid var(--line); background: var(--btn); font-size: 15px; font-weight: 700; white-space: nowrap; text-decoration: none; }
+.pill .icon { color: var(--hot); }
+.pill.main { border-color: transparent; background: var(--go) border-box; color: var(--on); }
+.pill.main .icon { color: inherit; }
+.round { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line); background: var(--veil); }
+
+.back { position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: #0009; overflow: auto; }
+.ask { width: 100%; max-width: 420px; padding: 22px 24px 20px; border-radius: 20px; }
+.ask h2 + p { margin-top: -8px; }
+.ask p { color: var(--sub); font-size: 14px; }
+.ask p.code { padding: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--hot); font-size: 46px; font-weight: 700; line-height: 1.3; letter-spacing: .08em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* 字小於 16px 的輸入框，iOS 會自動把頁面放大 */
+input { width: 100%; height: 48px; padding: 0 14px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--hot); border-radius: 12px; }
+.ask input { font: 600 19px ui-monospace, monospace; letter-spacing: 2px; text-transform: uppercase; }
+input::placeholder { letter-spacing: 0; font: 400 16px system-ui; color: var(--sub); text-transform: none; }
+
+#player { position: fixed; top: 0; left: 0; transform-origin: 0 0; background: #000; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#screen, #direct { position: absolute; touch-action: none; }
+#direct { object-fit: fill; pointer-events: none; opacity: 0; }
+#direct.on { opacity: 1; }
+#info { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: 90%; padding: 7px 18px; border-radius: 20px; background: #101418c8; border: 1px solid var(--halo); color: #fff; font-size: 14px; text-align: center; white-space: pre-line; pointer-events: none; }
+#info.top { top: 12px; transform: translateX(-50%); }
+#info.top { pointer-events: auto; touch-action: none; }
+#info.moved { transform: none !important; max-width: calc(100% - 8px); }
+/* 直的：讓開手機最上面的時間和電量。畫面轉過的時候，上面不是手機的上面 */
+#player:not(.turned) :is(#info.top:not(.moved), #typehint) { top: calc(env(safe-area-inset-top) + 12px); }
+#bar { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); display: flex; width: max-content; max-width: calc(100% - 16px); padding: 6px; border-radius: 20px; border: 1.5px solid transparent; background: linear-gradient(var(--card), var(--card)) padding-box, var(--edge) border-box; box-shadow: 0 0 10px var(--shine); }
+#bar div { display: flex; justify-content: center; }
+#bar div { min-width: 0; }
+#bar button { flex: 0 1 62px; min-width: 0; }
+.narrow #bar { flex-direction: column; }
+#bar button { width: 62px; height: 54px; padding: 0; display: grid; place-content: center; justify-items: center; gap: 3px; border-radius: 14px; background: none; font-size: 11px; line-height: 1.3; white-space: nowrap; }
+#bar button:active { background: var(--btn); }
+#bar .icon { color: var(--hot); }
+#bar .exit .icon { color: #ff8a80; }
+#ball { position: absolute; width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 1.5px solid var(--glow); background: radial-gradient(circle at 76% 30%, #ffb14a 0 3.4px, transparent 4px), radial-gradient(circle, var(--hot) 0 9.5px, transparent 10px), var(--veil); opacity: .35; transition: opacity .3s; touch-action: none; }
+#ball.lit, #ball.news { opacity: 1; }
+#ball b { position: absolute; top: -4px; right: -4px; min-width: 19px; padding: 0 4px; border-radius: 10px; background: #e5484d; color: #fff; font-size: 11px; line-height: 19px; }
+#typehint { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); min-height: 40px; background: var(--veil); border-color: var(--halo); }
+
+/* 聊天、打字：不跟著畫面轉，位置由 sheet.js 算 */
+.sheet { position: fixed; z-index: 3; border: 1.5px solid transparent; border-radius: 18px; background: linear-gradient(var(--bg), var(--bg)) padding-box, var(--edge) border-box; box-shadow: 0 0 10px var(--shine); overflow: hidden; }
+.sheet iframe { display: block; width: 100%; height: 100%; border: 0; }
+.chat > .round { position: absolute; top: 2px; right: 4px; width: 42px; height: 40px; border: 0; background: none; color: var(--sub); }
+.typing { padding: 8px 10px 10px; display: grid; gap: 8px; }
+.typing .head { gap: 8px; }
+.typing .row > .pill { flex: none; }
+
+/* 每台的設定 */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; }
+.chips button[aria-pressed=true] { border-color: var(--hot); background: var(--picked); font-weight: 700; }
+.save { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 12px); display: grid; }
+.save .pill:disabled { opacity: 1; background: var(--btn); color: var(--sub); }
+
+/* 模組 */
+button.card { width: 100%; text-align: left; }
+button.card .icon:last-child { color: var(--sub); }
+small.warn { color: var(--warn); }
+.toggle { flex: none; width: 54px; height: 30px; padding: 0; border-radius: 15px; background: var(--line2); position: relative; }
+.toggle::after { content: ""; position: absolute; inset: -8px 0; } /* 手指好按 */
+.toggle.on { background: linear-gradient(90deg, var(--hot), var(--glow)); }
+.toggle i { position: absolute; top: 4px; left: 4px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: left .15s; }
+.toggle.on i { left: 28px; }
+.pick { display: grid; gap: 8px; max-height: 50vh; overflow: auto; }
+.pick button { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font-size: 15px; }
+.pick button[aria-pressed=true] { border-color: var(--hot); background: var(--picked); }
+.pick button[aria-pressed=false] .icon { visibility: hidden; }
+.pick .icon { color: var(--hot); }
+.page { position: fixed; inset: 0; z-index: 4; display: flex; flex-direction: column; background: var(--bg); padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.page header { padding: 10px 12px; }
+.page iframe { flex: 1; width: 100%; border: 0; }
+.page .waiting { position: absolute; inset: 0; align-content: center; pointer-events: none; }
+#toast { position: fixed; z-index: 6; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 24px); transform: translateX(-50%); max-width: 88%; width: max-content; padding: 10px 18px; border-radius: 20px; background: var(--text); color: var(--bg); font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+#toast.on { opacity: 1; }
+footer { padding-top: 4px; text-align: center; color: var(--sub); font-size: 12px; }

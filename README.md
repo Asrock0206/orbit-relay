@@ -1,0 +1,40 @@
+# Orbit 中繼站（自己架）
+
+手機或另一台電腦在外面時，靠中繼站找到家裡的 Orbit。這份會放在**你自己的 Cloudflare 帳號**，免費方案就夠用，不用買網域，也不用一直開著電腦。
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/E1024181016/orbit-relay)
+
+## 怎麼架
+
+要先有 Cloudflare 和 GitHub 帳號，都是免費的。
+
+1. 按上面的「Deploy to Cloudflare」，登入 Cloudflare，照畫面連上你的 GitHub。
+2. 名稱保持 `orbit-relay` 就好，其他都不用改，按最下面的部署按鈕，等一兩分鐘。
+3. 完成後會有一個網址，像 `https://orbit-relay.你的名稱.workers.dev`。打開「網址」加 `/m/`，看得到「Orbit 遠端」就成功了。
+4. 在有模擬器的電腦：Orbit 多開器 →「遠端」→「中繼站」→「自己架的中繼站」→ 貼上網址（不加 `/m/`）。不用密碼，會直接打開。
+5. 配對過的手機和電腦，在家裡同一個網路連一次就會換過來；iPhone 要重新配對。
+
+需要 Orbit 0.18.0 以上（或測試版）。Android App 要 0.17.3 以上。
+
+## 不用 GitHub 的做法
+
+裝好 [Node.js](https://nodejs.org)，下載這個專案（Code → Download ZIP）並解壓縮，在資料夾裡執行：
+
+```
+npm install
+npx wrangler deploy
+```
+
+第一次會打開瀏覽器請你登入 Cloudflare。
+
+## 常見問題
+
+**安全嗎？** 畫面和操作在兩邊之間全程加密，中繼站看不到。知道網址的人可以借用你的額度，但看不到你的畫面，也連不進你的電腦。
+
+**想要密碼？** 在 Cloudflare 打開這個 Worker → Settings → Variables and Secrets，加一個 Secret，名稱 `ADMIN`，內容是自己取的管理密碼（取長一點）。再打開「網址」加 `/admin`，產生通行密碼。
+
+**有用量限制嗎？** 用的是你自己帳號的免費額度。每支手機每天約 2 小時的中繼畫面，額度早上 8 點（台灣時間）重算。直接連線成功時不算。
+
+**跟預設的有什麼不同？** 不用密碼時沒有聊天。
+
+**不要了？** 在 Cloudflare 刪掉這個 Worker，再到 Orbit 的「中繼站」選回「Orbit 的中繼站」。
