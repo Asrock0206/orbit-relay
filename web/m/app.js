@@ -7,7 +7,7 @@ import { Box } from "./box.js";
 import * as store from "./store.js";
 
 /** 改了網頁就跟著改，使用者回報問題時才知道是哪一版 */
-const VERSION = "0.17.2";
+const VERSION = "0.17.4";
 const { pref } = store, $ = (id) => document.getElementById(id), home = $("home");
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const android = /Android/.test(navigator.userAgent);
@@ -44,7 +44,7 @@ sky();
 
 let device, list = [], now = null, session = null, rows = null, state = "", player = null, drawn = "";
 /** 正在看模組頁；電腦給的清單（還沒來是 null）；打開中的管理畫面 */
-let inMods = false, mods = null, page = null;
+let inMods = false, mods = null, page = null, comparing = false;
 /** 電腦上 Orbit 的版本（0.17.1 以前不會說）；至少要這一版才能配合，舊的真的不能用時才調高 */
 let orbit = "";
 const NEED = "0.17.0";
@@ -152,13 +152,21 @@ function leave() {
 function hear(kind, b) {
   if (player?.hear(kind, b)) return;
   if (kind === "=") state = "";
-  else if (kind === "~") state = "斷線了，正在重新連線…";
+  else if (kind === "~") {
+    if (comparing) hide(), (comparing = false);
+    state = "斷線了，正在重新連線…";
+  }
   else if (kind === "T") return theme(text(b));
   else if (kind === "F") orbit = text(b);
   else if (kind === "L") rows = text(b).split("\n").filter(Boolean).map((l) => l.split("\t")).map(([id, name, on, w, h]) => ({ id: +id, name, on: on === "1", size: w && h ? w + "×" + h : "" }));
   else if (kind === "S") gotSetup(text(b));
-  else if (kind === "G") mods = text(b).split("\n").map((l) => l.split("\t")).filter((m) => m.length === 8).map(([id, name, about, manager, state, web, known, on]) => ({ id, name, about, manager: manager === "1", state, web: web === "1", known: known === "1", on: on.split(",").filter(Boolean) }));
-  else if (kind === "M" || kind === "E") return b.length ? (toast(text(b)), (drawn = ""), player || main()) : undefined;
+  else if (kind === "G") mods = text(b).split("\n").map((l) => l.split("\t")).filter((m) => m.length === 8).map(([id, name, about, manager, state, web, known, on]) => ({ id, name, about, manager: manager === "1", state, web: web === "1", known: known !== "0", how: +known, on: on.split(",").filter(Boolean) }));
+  else if (kind === "N") {
+    // 沒有簽章的模組第一次開：跟電腦核對數字，空的 = 電腦那邊按好了
+    const n = text(b);
+    comparing = !!n;
+    return n ? ask({ title: "跟電腦上的數字一樣嗎？", msg: "這個模組沒有正版簽章，第一次要核對。一樣的話，在電腦上按「一樣，允許」", body: el("p.code", {}, n.slice(0, 3) + " " + n.slice(3)), no: "取消", g: () => session?.send("n", 4) }) : hide();
+  } else if (kind === "M" || kind === "E") return b.length ? (toast(text(b)), (drawn = ""), player || main()) : undefined;
   else if (kind === "!" || kind === "R") {
     const pc = now;
     leave();
@@ -249,11 +257,14 @@ function setPage() {
   drawn = k;
 }
 
-// ───────── 模組：跟 Android 版一樣。安裝和第一次開啟只能在電腦上做（電腦那邊也會擋） ─────────
+// ───────── 模組：跟 Android 版一樣。安裝、第一次開啟沒有正版簽章的，只能在電腦上做（電腦那邊也會擋） ─────────
 
 const TINT = ["2f80ed", "9b51e0", "219653", "d9822b", "c8465b", "178a8a"];
 const tint = (id) => TINT[(([...id.toLowerCase()].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) | 0, 0) % 6) + 6) % 6];
-const turn = (id, at, on) => session?.send("n", on ? 1 : 0, ...be32(at >>> 0), ...new TextEncoder().encode(id));
+/** how：1 同意過、2 有正版簽章（在這裡確認）、3 沒有簽章（跟電腦核對數字）。開的時候照樣送過去 */
+const turn = (m, at, on) => session?.send("n", on ? m.how : 0, ...be32(at >>> 0), ...new TextEncoder().encode(m.id));
+/** 有正版簽章、但還沒在那台電腦上同意過：先問一次 */
+const first = (m, f) => (m.how === 2 ? ask({ title: "第一次開啟「" + m.name + "」？", msg: "它有正版簽章，檔案沒有被改過。模組是會在你電腦上執行的程式，確認一次之後就可以直接開關。", yes: "開啟", f, no: "取消" }) : f());
 
 function modsPage() {
   const k = JSON.stringify([mods, state]);
@@ -261,10 +272,10 @@ function modsPage() {
   const one = (m) => {
     const live = m.state.includes("執行中"), bad = /失敗|代碼/.test(m.state), t = tile([...m.name][0]);
     t.style.background = "#" + tint(m.id);
-    const c = card(live, head(t, m.name, m.state || (m.on.length ? "等模擬器開好" : "還沒開啟"), live, m.known && m.manager && toggle(m.on.length > 0, m.name, () => turn(m.id, -1, !m.on.length))), el("div.head", {}, el("small.grow", {}, m.about), round("trash", "移除", () => drop(m))));
+    const c = card(live, head(t, m.name, m.state || (m.on.length ? "等模擬器開好" : "還沒開啟"), live, m.known && m.manager && toggle(m.on.length > 0, m.name, () => first(m, () => turn(m, -1, !m.on.length)))), el("div.head", {}, el("small.grow", {}, m.about), round("trash", "移除", () => drop(m))));
     if (bad) c.querySelector("small").classList.add("warn");
-    const which = !m.manager && button(m.on.length ? "已選 " + m.on.length + " 台" : "選擇模擬器", null, !m.on.length, () => pick(m)), open = m.web && button("管理畫面", "gear", false, () => openPage(m));
-    if (!m.known) c.append(el("small.warn", {}, "第一次要在電腦上開啟，之後才能從手機開關"));
+    const which = !m.manager && button(m.on.length ? "已選 " + m.on.length + " 台" : "選擇模擬器", null, !m.on.length, () => first(m, () => pick(m))), open = m.web && button("管理畫面", "gear", false, () => openPage(m));
+    if (!m.known) c.append(el("small.warn", {}, "這個要到電腦的「模組」頁開啟"));
     else if (which || open) c.append(row(which, open));
     return c;
   };
@@ -294,7 +305,7 @@ function pick(m) {
       b.setAttribute("aria-pressed", want.has(id));
       return b;
     })),
-    f: () => rows.forEach((r) => want.has(String(r.id)) !== m.on.includes(String(r.id)) && turn(m.id, r.id, want.has(String(r.id)))),
+    f: () => rows.forEach((r) => want.has(String(r.id)) !== m.on.includes(String(r.id)) && turn(m, r.id, want.has(String(r.id)))),
   });
 }
 

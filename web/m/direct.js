@@ -126,8 +126,10 @@ export class Direct {
     clearTimeout(this.late);
     clearTimeout(this.shaky);
     clearInterval(this.beat);
-    this.pc.onconnectionstatechange = null;
-    this.pc.close();
+    if (this.pc) {
+      this.pc.onconnectionstatechange = null;
+      this.pc.close();
+    }
     this.video.srcObject = null;
   }
 }
